@@ -199,6 +199,7 @@
     .gauge-needle-group {
       will-change: transform;
       transform-origin: 210px 205px;
+      transform: rotate(-90deg);
     }
 
     .big-percent {
@@ -273,7 +274,7 @@
         <div class="gauge-content">
           <svg class="gauge-svg" viewBox="0 0 420 230" role="img" aria-label="Полукруговая диаграмма прогресса сбора">
             <path d="M 60 205 A 150 150 0 0 1 360 205" fill="none" stroke="#0E034B" stroke-width="86" stroke-linecap="butt" />
-            <path id="mainGaugeArc" class="gauge-arc-fill" d="M 60 205 A 150 150 0 0 1 360 205" fill="none" stroke="#008B68" stroke-width="86" stroke-linecap="butt" />
+            <path id="mainGaugeArc" class="gauge-arc-fill" d="M 60 205 A 150 150 0 0 1 360 205" fill="none" stroke="#008B68" stroke-width="86" stroke-linecap="butt" stroke-dasharray="471.24 471.24" stroke-dashoffset="471.24" />
             <g id="mainGaugeNeedle" class="gauge-needle-group">
               <polygon points="205.5,205 214.5,205 211.5,58 208.5,58" fill="#FFFFFF" />
               <polygon points="210,44 203,62 217,62" fill="#FFFFFF" />
@@ -281,7 +282,7 @@
             <circle cx="210" cy="205" r="13" fill="#FFFFFF" />
           </svg>
 
-          <div id="displayPercent" class="big-percent">25,34%</div>
+          <div id="displayPercent" class="big-percent">00,00%</div>
         </div>
       </div>
     </section>
@@ -446,9 +447,10 @@
       }
 
       async function boot() {
+        setGaugeVisual(0);
         await Promise.all([fetchLatestData(), waitForVisualAssets()]);
-        document.getElementById('slideRoot').classList.add('ready');
         render();
+        document.getElementById('slideRoot').classList.add('ready');
       }
 
       window.addEventListener('resize', fitPercentToGauge);
