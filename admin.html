@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Админ-панель — Сбор на экспедицию в Японию</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @font-face {
+      font-family: 'Story';
+      src: url("assets/story-regular.woff2") format('woff2');
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Story';
+      src: url("assets/story-bold.woff2") format('woff2');
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Pilar';
+      src: url("assets/pilar-digits.woff2") format('woff2');
+      font-weight: 400;
+      font-style: normal;
+    }
+    body {
+      margin: 0;
+      background: #07012b;
+      color: #fff;
+      font-family: 'Story', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .gauge-arc-fill {
+      transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gauge-needle-group {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 210px 205px;
+    }
+    .toast-banner {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      z-index: 100;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <section id="loginView" class="min-h-screen w-full flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#11064a] border border-white/15 p-7 shadow-2xl">
+      <div class="mb-6">
+        <h1 class="text-xl font-bold text-white">Вход в админ-панель</h1>
+        <p class="text-xs text-indigo-200/75 mt-1">Сбор на экспедицию в Японию</p>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="loginUsername" class="block text-xs font-bold uppercase tracking-wider text-indigo-200 mb-1.5">Логин</label>
+          <input id="loginUsername" type="text" autocomplete="username" required placeholder="admin" class="w-full rounded-xl bg-[#080230] border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-[#008b68]" />
+        </div>
+        <div>
+          <label for="loginPassword" class="block text-xs font-bold uppercase tracking-wider text-indigo-200 mb-1.5">Пароль</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••••••" class="w-full rounded-xl bg-[#080230] border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-[#008b68]" />
+        </div>
+        <p id="loginError" class="hidden text-xs font-bold text-rose-400 bg-rose-950/50 border border-rose-500/30 rounded-lg px-3 py-2">
+          Неверный логин или пароль.
+        </p>
+        <button type="submit" class="w-full rounded-xl bg-[#008b68] hover:bg-[#00a37b] text-white font-bold py-3 text-sm transition">
+          Войти
+        </button>
+      </form>
+      <p class="mt-5 pt-4 border-t border-white/10 text-xs text-indigo-200/75">
+        Демо-доступ: <code>admin</code> / <code>japan2025</code>. Смените хеш <code>DEFAULT_AUTH_HASH</code> после входа.
+      </p>
+    </div>
+  </section>
+
+  <section id="dashView" class="hidden min-h-screen w-full p-4 sm:p-6 lg:p-8">
+    <div class="max-w-5xl mx-auto space-y-6">
+      <header class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/15">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-white">Панель администратора</h1>
+          <p class="text-xs sm:text-sm text-indigo-200/75">Управление суммой сбора для OBS-страницы (index.html)</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <a href="./index.html" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-bold transition">
+            Открыть страницу показа ↗
+          </a>
+          <button id="logoutBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 text-sm font-bold transition">
+            Выйти
+          </button>
+        </div>
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="rounded-2xl bg-[#11064a] border border-white/15 p-6 space-y-5">
+            <h2 class="text-base font-bold text-white">Ввести текущую сумму</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="inputCurrentAmount" class="block text-xs font-bold uppercase tracking-wider text-indigo-200 mb-1.5">Текущая сумма (₽)</label>
+                <input id="inputCurrentAmount" type="number" min="0" step="1" class="w-full rounded-xl bg-[#080230] border border-white/20 px-4 py-3 text-lg font-bold text-emerald-300 focus:outline-none focus:border-[#008b68]" />
+              </div>
+              <div>
+                <label for="inputTargetAmount" class="block text-xs font-bold uppercase tracking-wider text-indigo-200 mb-1.5">Итоговая цель (₽)</label>
+                <input id="inputTargetAmount" type="number" min="1" step="1000" class="w-full rounded-xl bg-[#080230] border border-white/20 px-4 py-3 text-lg font-bold text-white focus:outline-none focus:border-[#008b68]" />
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-[#080230]/80 border border-white/10 p-4 space-y-3">
+              <div class="text-xs font-bold text-indigo-200">Быстро прибавить донат:</div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-add="500" class="quick-add-btn px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#008b68] text-xs font-bold">+500 ₽</button>
+                <button type="button" data-add="1000" class="quick-add-btn px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#008b68] text-xs font-bold">+1 000 ₽</button>
+                <button type="button" data-add="5000" class="quick-add-btn px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#008b68] text-xs font-bold">+5 000 ₽</button>
+                <button type="button" data-add="10000" class="quick-add-btn px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#008b68] text-xs font-bold">+10 000 ₽</button>
+              </div>
+              <div class="flex gap-2">
+                <input id="inputQuickDonation" type="number" min="1" placeholder="Произвольная сумма, ₽" class="flex-1 rounded-lg bg-[#11064a] border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#008b68]" />
+                <button id="applyQuickDonationBtn" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold">Прибавить</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button id="saveLocalBtn" type="button" class="flex-1 min-w-[180px] rounded-xl bg-[#008b68] hover:bg-[#00a37b] text-white font-bold py-3 px-5 text-sm">
+                Сохранить локально
+              </button>
+              <button id="downloadJsonBtn" type="button" class="rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold py-3 px-4 text-sm">
+                Скачать data.json
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-[#11064a] border border-white/15 p-5 space-y-3">
+            <h2 class="text-sm font-bold text-white">Автообновление на GitHub Pages</h2>
+            <p class="text-xs text-indigo-200/75">
+              Укажите репозиторий (<code>owner/repo</code>) и GitHub Token с правом <code>Contents: Read and write</code>, чтобы кнопка обновляла <code>data.json</code> прямо на сайте.
+            </p>
+            <input id="ghRepo" type="text" placeholder="username/japan-fundraiser" class="w-full rounded-lg bg-[#080230] border border-white/15 px-3 py-2 text-xs text-white" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="ghBranch" type="text" value="main" class="rounded-lg bg-[#080230] border border-white/15 px-3 py-2 text-xs text-white" />
+              <input id="ghPath" type="text" value="data.json" class="rounded-lg bg-[#080230] border border-white/15 px-3 py-2 text-xs text-white" />
+            </div>
+            <input id="ghToken" type="password" placeholder="github_pat_..." class="w-full rounded-lg bg-[#080230] border border-white/15 px-3 py-2 text-xs text-white" />
+            <button id="publishGithubBtn" type="button" class="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 text-xs">
+              Опубликовать data.json в GitHub
+            </button>
+            <div id="ghStatusMsg" class="hidden text-xs rounded-lg px-3 py-2"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-6">
+          <div class="rounded-2xl bg-[#11064a] border border-white/15 p-6 text-center space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-200">Предпросмотр диаграммы</div>
+            <svg class="w-full max-w-[260px] mx-auto overflow-visible" viewBox="0 0 420 230">
+              <path d="M 60 205 A 150 150 0 0 1 360 205" fill="none" stroke="#0E034B" stroke-width="86" stroke-linecap="butt" />
+              <path id="previewGaugeArc" class="gauge-arc-fill" d="M 60 205 A 150 150 0 0 1 360 205" fill="none" stroke="#008B68" stroke-width="86" stroke-linecap="butt" />
+              <g id="previewGaugeNeedle" class="gauge-needle-group">
+                <polygon points="205.5,205 214.5,205 211.5,58 208.5,58" fill="#FFFFFF" />
+                <polygon points="210,44 203,62 217,62" fill="#FFFFFF" />
+              </g>
+              <circle cx="210" cy="205" r="13" fill="#FFFFFF" />
+            </svg>
+            <div id="previewPercent" style="font-family: 'Pilar', 'Story', sans-serif; font-weight: 400;" class="text-5xl text-white tabular-nums">25,34%</div>
+            <div class="grid grid-cols-2 gap-2 pt-2 text-xs">
+              <div class="rounded-xl bg-[#080230] p-2.5">
+                <div class="text-indigo-300/75">Собрано</div>
+                <div id="previewCollected" class="font-bold text-emerald-300 mt-0.5 tabular-nums">195 161 ₽</div>
+              </div>
+              <div class="rounded-xl bg-[#080230] p-2.5">
+                <div class="text-indigo-300/75">Осталось</div>
+                <div id="previewRemaining" class="font-bold text-sky-300 mt-0.5 tabular-nums">574 839 ₽</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-[#11064a] border border-white/15 p-5 space-y-3">
+            <h2 class="text-sm font-bold text-white">Сменить логин и пароль (SHA-256)</h2>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="newAdminUser" type="text" placeholder="Новый логин" class="rounded-lg bg-[#080230] border border-white/15 px-3 py-2 text-xs text-white" />
+              <input id="newAdminPass" type="password" placeholder="Новый пароль" class="rounded-lg bg-[#080230] border border-white/15 px-3 py-2 text-xs text-white" />
+            </div>
+            <button id="genHashBtn" type="button" class="w-full rounded-lg bg-white/10 hover:bg-white/15 text-xs font-bold py-2">
+              Сгенерировать SHA-256 хеш
+            </button>
+            <div id="hashResultBox" class="hidden rounded-lg bg-[#080230] border border-white/10 p-2.5 space-y-1">
+              <div class="text-[11px] text-indigo-300">Вставьте в <code>DEFAULT_AUTH_HASH</code> в <code>admin.html</code>:</div>
+              <code id="hashResultValue" class="block text-[10px] break-all text-emerald-300 font-mono select-all"></code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast-banner bg-[#008b68] text-white" role="status"></div>
+
+  <script>
+    (function () {
+      'use strict';
+      const DEFAULT_STATE = {
+        title: 'Сбор на экспедицию в Японию',
+        currentAmount: 195161,
+        targetAmount: 770000,
+        showAmountOnMain: true,
+        boostyQrSrc: 'img/qr-boosty.png',
+        telegramQrSrc: 'img/qr-telegram.png'
+      };
+      const DEFAULT_AUTH_HASH = '1aa600edbfd232586f0b940c7e87cc254b92f8dd13107c9c9b7cc2e03cad4da1';
+      const STORAGE_KEY = 'japan_expedition_fundraiser_v1';
+      const AUTH_HASH_KEY = 'japan_expedition_auth_hash_v1';
+      const GH_CONFIG_KEY = 'japan_expedition_gh_cfg_v1';
+      const SESSION_KEY = 'japan_expedition_admin_session';
+      const ARC_LENGTH = Math.PI * 150;
+      let appState = Object.assign({}, DEFAULT_STATE);
+      let toastTimer = null;
+
+      function safeGet(s, k) { try { return s.getItem(k); } catch (_) { return null; } }
+      function safeSet(s, k, v) { try { s.setItem(k, v); } catch (_) {} }
+      function safeRemove(s, k) { try { s.removeItem(k); } catch (_) {} }
+
+      async function sha256Hex(msg) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function computePercent(curr, targ) {
+        const t = Number(targ) > 0 ? Number(targ) : 1;
+        const c = Math.max(0, Number(curr) || 0);
+        const raw = (c / t) * 100;
+        return {
+          display: (Math.floor(raw * 100) / 100).toFixed(2).replace('.', ',') + '%',
+          clamped: Math.max(0, Math.min(100, raw))
+        };
+      }
+
+      function formatRub(val) {
+        return Math.max(0, Math.round(Number(val) || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+      }
+
+      function showToast(msg, isErr) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.style.backgroundColor = isErr ? '#be123c' : '#008b68';
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+      }
+
+      function updatePreview() {
+        const curr = Number(document.getElementById('inputCurrentAmount').value) || 0;
+        const targ = Number(document.getElementById('inputTargetAmount').value) || 1;
+        const pct = computePercent(curr, targ);
+        document.getElementById('previewPercent').textContent = pct.display;
+        document.getElementById('previewCollected').textContent = formatRub(curr);
+        document.getElementById('previewRemaining').textContent = formatRub(Math.max(0, targ - curr));
+        const arc = document.getElementById('previewGaugeArc');
+        const needle = document.getElementById('previewGaugeNeedle');
+        arc.style.strokeDasharray = `${ARC_LENGTH} ${ARC_LENGTH}`;
+        arc.style.strokeDashoffset = `${ARC_LENGTH * (1 - pct.clamped / 100)}`;
+        needle.style.transform = `rotate(${-90 + (pct.clamped / 100) * 180}deg)`;
+      }
+
+      function readForm() {
+        appState.currentAmount = Math.max(0, Math.round(Number(document.getElementById('inputCurrentAmount').value) || 0));
+        appState.targetAmount = Math.max(1, Math.round(Number(document.getElementById('inputTargetAmount').value) || 770000));
+        safeSet(localStorage, STORAGE_KEY, JSON.stringify(appState));
+      }
+
+      async function initDash() {
+        const localRaw = safeGet(localStorage, STORAGE_KEY);
+        if (localRaw) { try { appState = Object.assign({}, DEFAULT_STATE, JSON.parse(localRaw)); } catch (_) {} }
+        try {
+          const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+          if (res.ok) appState = Object.assign({}, DEFAULT_STATE, await res.json());
+        } catch (_) {}
+        document.getElementById('inputCurrentAmount').value = appState.currentAmount;
+        document.getElementById('inputTargetAmount').value = appState.targetAmount;
+        const ghRaw = safeGet(localStorage, GH_CONFIG_KEY);
+        if (ghRaw) {
+          try {
+            const c = JSON.parse(ghRaw);
+            document.getElementById('ghRepo').value = c.repo || '';
+            document.getElementById('ghBranch').value = c.branch || 'main';
+            document.getElementById('ghPath').value = c.path || 'data.json';
+            document.getElementById('ghToken').value = c.token || '';
+          } catch (_) {}
+        }
+        updatePreview();
+      }
+
+      function renderView() {
+        const authed = safeGet(sessionStorage, SESSION_KEY) === 'ok';
+        document.getElementById('loginView').classList.toggle('hidden', authed);
+        document.getElementById('dashView').classList.toggle('hidden', !authed);
+        if (authed) initDash();
+      }
+
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const u = document.getElementById('loginUsername').value.trim();
+        const p = document.getElementById('loginPassword').value;
+        const expected = safeGet(localStorage, AUTH_HASH_KEY) || DEFAULT_AUTH_HASH;
+        if ((await sha256Hex(`${u}:${p}`)) === expected) {
+          safeSet(sessionStorage, SESSION_KEY, 'ok');
+          document.getElementById('loginPassword').value = '';
+          renderView();
+        } else {
+          document.getElementById('loginError').classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        safeRemove(sessionStorage, SESSION_KEY);
+        renderView();
+      });
+
+      document.getElementById('inputCurrentAmount').addEventListener('input', updatePreview);
+      document.getElementById('inputTargetAmount').addEventListener('input', updatePreview);
+
+      document.querySelectorAll('.quick-add-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('inputCurrentAmount');
+          inp.value = Math.max(0, (Number(inp.value) || 0) + (Number(btn.dataset.add) || 0));
+          updatePreview();
+        });
+      });
+
+      document.getElementById('applyQuickDonationBtn').addEventListener('click', () => {
+        const ex = document.getElementById('inputQuickDonation');
+        const d = Number(ex.value) || 0;
+        if (d <= 0) return;
+        const inp = document.getElementById('inputCurrentAmount');
+        inp.value = Math.max(0, (Number(inp.value) || 0) + d);
+        ex.value = '';
+        updatePreview();
+      });
+
+      document.getElementById('saveLocalBtn').addEventListener('click', () => {
+        readForm();
+        showToast('Сохранено локально');
+      });
+
+      document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+        readForm();
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'data.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(a.href);
+        showToast('Файл data.json скачан');
+      });
+
+      document.getElementById('publishGithubBtn').addEventListener('click', async () => {
+        readForm();
+        const repo = document.getElementById('ghRepo').value.trim();
+        const branch = document.getElementById('ghBranch').value.trim() || 'main';
+        const path = document.getElementById('ghPath').value.trim() || 'data.json';
+        const token = document.getElementById('ghToken').value.trim();
+        const st = document.getElementById('ghStatusMsg');
+        safeSet(localStorage, GH_CONFIG_KEY, JSON.stringify({ repo, branch, path, token }));
+        if (!repo.includes('/') || !token) {
+          st.className = 'text-xs rounded-lg px-3 py-2 bg-rose-950/60 text-rose-200';
+          st.textContent = 'Укажите owner/repo и GitHub Token.';
+          return;
+        }
+        st.className = 'text-xs rounded-lg px-3 py-2 bg-indigo-950/70 text-indigo-200';
+        st.textContent = 'Публикация data.json в GitHub...';
+        try {
+          const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
+          let sha;
+          const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
+            headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+          });
+          if (getRes.ok) sha = (await getRes.json()).sha;
+          const content = btoa(unescape(encodeURIComponent(JSON.stringify(appState, null, 2))));
+          const putRes = await fetch(apiUrl, {
+            method: 'PUT',
+            headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: `Обновление суммы: ${appState.currentAmount} ₽`, content, branch, sha })
+          });
+          if (!putRes.ok) throw new Error((await putRes.json().catch(() => ({}))).message || `HTTP ${putRes.status}`);
+          st.className = 'text-xs rounded-lg px-3 py-2 bg-emerald-950/70 text-emerald-200';
+          st.textContent = 'Готово! data.json обновлён в GitHub.';
+          showToast('Опубликовано в GitHub!');
+        } catch (err) {
+          st.className = 'text-xs rounded-lg px-3 py-2 bg-rose-950/60 text-rose-200';
+          st.textContent = 'Ошибка: ' + err.message;
+        }
+      });
+
+      document.getElementById('genHashBtn').addEventListener('click', async () => {
+        const u = document.getElementById('newAdminUser').value.trim();
+        const p = document.getElementById('newAdminPass').value;
+        if (!u || !p) return;
+        const h = await sha256Hex(`${u}:${p}`);
+        safeSet(localStorage, AUTH_HASH_KEY, h);
+        document.getElementById('hashResultValue').textContent = h;
+        document.getElementById('hashResultBox').classList.remove('hidden');
+        showToast('Хеш сгенерирован');
+      });
+
+      renderView();
+    })();
+  </script>
+</body>
+</html>

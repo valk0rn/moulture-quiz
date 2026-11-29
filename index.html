@@ -1,1175 +1,472 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Викторина!</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rubik:wght@600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сбор на экспедицию в Японию</title>
+  <link rel="preload" href="assets/story-bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/pilar-digits.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/bg-tokyo.webp" as="image" type="image/webp" />
+  <link rel="preload" href="assets/qr-boosty.webp" as="image" type="image/webp" />
+  <link rel="preload" href="assets/qr-telegram.webp" as="image" type="image/webp" />
   <style>
-    :root {
-      --border: rgba(168, 184, 218, 0.45);
-      --text: #f2f5fa;
-      --text-muted: #c6d1e3;
-      --accent: #6b5dd7;
-      --accent-border: rgba(107, 93, 215, 0.85);
-      --valera-score: #4ecdc4;
-      --alex-score: #e5a93c;
-      --green: #38b778;
-      --red: #ff2424;
-      --radius: 0;
-      --text-shadow: 0 2px 10px rgba(0, 0, 0, 0.78);
+    @font-face {
+      font-family: 'Story';
+      src: url("assets/story-bold.woff2") format('woff2');
+      font-weight: 700 800;
+      font-style: normal;
+      font-display: block;
+    }
+
+    @font-face {
+      font-family: 'Pilar';
+      src: url("assets/pilar-digits.woff2") format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
     html, body {
+      margin: 0;
+      padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: transparent !important;
-      color: var(--text);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      user-select: none;
+      background-color: #07012b;
+      color: #ffffff;
+      font-family: 'Story', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .stage {
+    .stage-wrapper {
       width: 100vw;
       height: 100vh;
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 2.6vh 3.4vw 2.6vh;
-      background: transparent !important;
-      gap: 1.8vh;
-    }
-
-    /* Верхняя панель без внешних рамок */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 2vw;
-    }
-
-    .brand-pill {
-      display: inline-flex;
-      align-items: center;
-      background: transparent;
-      border: none;
-      padding: 0;
-    }
-
-    .brand-title {
-      font-family: 'Rubik', sans-serif;
-      font-size: clamp(26px, 2.2vw, 44px);
-      font-weight: 800;
-      letter-spacing: 0.01em;
-      color: var(--accent);
-      line-height: 1.1;
-      text-shadow: var(--text-shadow);
-    }
-
-    .scoreboard {
-      display: flex;
-      align-items: center;
-      background: transparent;
-      border: none;
-      padding: 0;
-      gap: 1.4vw;
-    }
-
-    .player {
-      display: flex;
-      align-items: center;
-      gap: 0.95vw;
-    }
-
-    .player-name {
-      font-family: 'Rubik', sans-serif;
-      font-size: clamp(24px, 2vw, 40px);
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      color: var(--text);
-      text-shadow: var(--text-shadow);
-    }
-
-    .player-score {
-      font-family: 'Rubik', sans-serif;
-      font-size: clamp(34px, 2.85vw, 58px);
-      font-weight: 800;
-      min-width: 1.4ch;
-      text-align: center;
-      padding: 0 0.25vw;
-      border-radius: 0;
-      background: transparent;
-      border: none;
-      line-height: 1.05;
-      text-shadow: var(--text-shadow);
-    }
-
-    .player-score.valera { color: var(--valera-score); }
-    .player-score.alex { color: var(--alex-score); }
-
-    .score-sep {
-      font-family: 'Rubik', sans-serif;
-      font-size: clamp(28px, 2.3vw, 46px);
-      color: var(--text-muted);
-      font-weight: 700;
-      text-shadow: var(--text-shadow);
-    }
-
-    .vabank-pill {
-      display: none;
-      font-family: 'Rubik', sans-serif;
-      font-size: clamp(15px, 1.1vw, 22px);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 0.5vh 0.9vw;
-      border-radius: 0;
-      background: transparent;
-      color: #ff8e8e;
-      border: 2px solid rgba(224, 90, 90, 0.85);
-      text-shadow: var(--text-shadow);
-    }
-
-    .vabank-pill.active {
-      display: inline-block;
-    }
-
-    /* Центральная область */
-    .main-area {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-height: 0;
-    }
-
-    .standby-screen {
-      display: flex;
       align-items: center;
       justify-content: center;
-      height: 100%;
-    }
-
-    .standby-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 2.4vh;
-      background: transparent;
-      border: none;
-      padding: 2vh 2vw;
-      max-width: 84vw;
-    }
-
-    .standby-logo {
-      display: block;
-      width: min(56vw, 1071px);
-      max-width: 80vw;
-      height: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 3px 12px rgba(0, 0, 0, 0.78));
-      pointer-events: none;
-    }
-
-    .standby-sub {
-      font-size: clamp(24px, 2.1vw, 42px);
-      color: var(--text-muted);
-      max-width: 68vw;
-      line-height: 1.35;
-      font-weight: 500;
-      text-shadow: var(--text-shadow);
-    }
-
-    .standby-meta {
-      margin-top: 0.8vh;
-      font-size: clamp(20px, 1.45vw, 28px);
-      color: var(--text-muted);
-      padding: 0.8vh 1.4vw;
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      font-weight: 500;
-      text-shadow: var(--text-shadow);
-      max-width: 74vw;
-      word-break: break-word;
-    }
-
-    .standby-meta.error {
-      border: 2px solid rgba(224, 90, 90, 0.85);
-      color: #ff9e9e;
-    }
-
-    /* Экран вопроса */
-    .quiz-screen {
-      display: none;
-      flex-direction: column;
-      justify-content: center;
-      gap: 2vh;
-      height: 100%;
-    }
-
-    .quiz-screen.active {
-      display: flex;
-    }
-
-    .standby-screen.hidden {
-      display: none;
-    }
-
-    .question-box {
-      background: transparent;
-      border: none;
-      padding: 0.2vh 0;
-      display: flex;
-      flex-direction: column;
-      gap: 1vh;
-    }
-
-    .question-header {
-      display: flex;
-      align-items: center;
-      gap: 1vw;
-    }
-
-    .category-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 0;
-      background: transparent;
-      border: none;
-      color: var(--accent);
-      font-family: 'Rubik', sans-serif;
-      font-size: clamp(19px, 1.45vw, 29px);
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      text-shadow: var(--text-shadow);
-    }
-
-    .question-text {
-      font-family: 'Rubik', sans-serif;
-      font-size: clamp(32px, 2.95vw, 58px);
-      font-weight: 700;
-      line-height: 1.2;
-      color: var(--text);
-      text-shadow: var(--text-shadow);
-    }
-
-    .question-text.long {
-      font-size: clamp(26px, 2.35vw, 46px);
-      line-height: 1.22;
-    }
-
-    .options-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.6vh 1.5vw;
-    }
-
-    .option-card {
-      display: flex;
-      align-items: center;
-      gap: 1.3vw;
-      background: transparent;
-      border: 2px solid var(--border);
-      border-radius: 0;
-      padding: 1.85vh 1.55vw;
-      min-height: 14.5vh;
-      transition: all 0.28s ease;
-    }
-
-    .option-num {
-      flex-shrink: 0;
-      width: clamp(60px, 4.6vw, 90px);
-      height: clamp(60px, 4.6vw, 90px);
-      border-radius: 0;
-      background: transparent;
-      border: 2px solid var(--accent-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Rubik', sans-serif;
-      font-size: clamp(32px, 2.8vw, 54px);
-      font-weight: 800;
-      color: var(--accent);
-      text-shadow: var(--text-shadow);
-      transition: all 0.28s ease;
-    }
-
-    .option-content {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      min-width: 0;
-    }
-
-    .option-main {
-      font-size: clamp(28px, 2.55vw, 50px);
-      font-weight: 700;
-      line-height: 1.18;
-      color: var(--text);
-      word-wrap: break-word;
-      text-shadow: var(--text-shadow);
-    }
-
-    .option-main.long {
-      font-size: clamp(24px, 2.02vw, 40px);
-      line-height: 1.2;
-    }
-
-    .option-main.very-long {
-      font-size: clamp(21px, 1.72vw, 34px);
-      line-height: 1.2;
-    }
-
-    .option-sub {
-      font-size: clamp(22px, 1.78vw, 35px);
-      color: var(--text-muted);
-      line-height: 1.2;
-      font-weight: 500;
-      text-shadow: var(--text-shadow);
-    }
-
-    .option-sub.long {
-      font-size: clamp(19px, 1.52vw, 30px);
-      line-height: 1.2;
-    }
-
-    .option-sub.very-long {
-      font-size: clamp(17px, 1.35vw, 26px);
-      line-height: 1.2;
-    }
-
-    .option-card.correct {
-      background: transparent;
-      border: 3px solid var(--green);
-      transform: scale(1.01);
-    }
-
-    .option-card.correct .option-num {
-      background: var(--green);
-      color: #0b1610;
-      border-color: var(--green);
-      text-shadow: none;
-    }
-
-    .option-card.dimmed {
-      opacity: 0.34;
-    }
-
-    .explanation-box {
-      display: none;
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      padding: 0.4vh 0;
-      font-size: clamp(20px, 1.6vw, 31px);
-      line-height: 1.32;
-      color: #eef4fc;
-      text-shadow: var(--text-shadow);
-      animation: fadeIn 0.3s ease;
-    }
-
-    .explanation-box.visible {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Нижняя полоса таймера во всю ширину без внешней плашки */
-    .footer-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 0.7vh;
-      width: 100%;
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      padding: 0;
-    }
-
-    .timer-rider-row {
-      position: relative;
-      width: 100%;
-      height: clamp(34px, 2.75vw, 54px);
-    }
-
-    .timer-track {
-      width: 100%;
-      height: 20px;
-      background: transparent;
-      border-radius: 0;
+      background-color: #07012b;
       overflow: hidden;
-      border: 2px solid var(--border);
-      transition: border-color 0.2s ease;
     }
 
-    .timer-track.expired {
-      border-color: var(--red);
+    /* Hidden until fonts + images + data.json are 100% ready -> atomic single-frame reveal in OBS */
+    .visme-slide {
+      position: relative;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      aspect-ratio: 16 / 9;
+      container-type: size;
+      display: flex;
+      flex-direction: row;
+      overflow: hidden;
+      background-color: #0b023f;
+      box-shadow: 0 2cqw 5cqw rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      transition: opacity 0.18s ease-out;
     }
 
-    .timer-fill {
+    .visme-slide.ready {
+      opacity: 1;
+    }
+
+    .chevron-banner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 30;
+      width: 55.5%;
+      background: linear-gradient(90deg, #140468 0%, #19077d 100%);
+      padding: 2.1cqw 5.2cqw 2.1cqw 3.1cqw;
+      clip-path: polygon(0 0, calc(100% - 3.6cqw) 0, 100% 50%, calc(100% - 3.6cqw) 100%, 0 100%);
+      box-shadow: 0 0.8cqw 2.4cqw rgba(4, 1, 28, 0.55);
+    }
+
+    .chevron-title {
+      font-weight: 800;
+      font-size: 3.05cqw;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .left-column {
+      position: relative;
+      z-index: 20;
+      width: 41.5%;
       height: 100%;
+      background: linear-gradient(180deg, #0b023f 0%, #0e034b 100%);
+      padding: 9.6cqw 2.3cqw 2.5cqw 3.1cqw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .info-block {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35cqw;
+    }
+
+    .flag-icon {
+      width: 2.65cqw;
+      height: 3.5cqw;
+      display: block;
+    }
+
+    .info-text {
+      font-size: 1.56cqw;
+      line-height: 1.44;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.3cqw;
       width: 100%;
-      background: var(--accent);
-      border-radius: 0;
-      transition: width 0.06s linear;
+      align-items: end;
     }
 
-    .timer-digits {
+    .qr-original-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 0.45cqw;
+      box-shadow: 0 0.8cqw 2cqw rgba(0, 0, 0, 0.38);
+      background: #ffffff;
+    }
+
+    .right-area {
+      position: relative;
+      z-index: 10;
+      width: 58.5%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5.2cqw 3cqw 2.4cqw;
+      overflow: hidden;
+    }
+
+    .tokyo-bg-img {
       position: absolute;
-      bottom: 0;
-      left: 100%;
-      transform: translateX(-100%);
-      font-family: 'Rubik', sans-serif;
-      font-size: clamp(32px, 2.6vw, 52px);
-      font-weight: 800;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
-      text-shadow: var(--text-shadow);
-      white-space: nowrap;
-      transition: left 0.06s linear, transform 0.06s linear;
-      will-change: left, transform;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 42%;
+      filter: saturate(1.15) contrast(1.05);
+      z-index: 1;
     }
 
-    .fingers-alert {
-      display: none;
+    .tokyo-tint {
       position: absolute;
-      left: 50%;
-      bottom: 2px;
-      transform: translateX(-50%);
-      font-family: 'Rubik', sans-serif;
-      font-size: clamp(24px, 1.95vw, 38px);
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--red);
-      text-shadow: var(--text-shadow);
-      animation: pulse 0.75s infinite alternate;
-      white-space: nowrap;
+      inset: 0;
+      background: linear-gradient(155deg, rgba(24, 14, 96, 0.72) 0%, rgba(35, 24, 120, 0.66) 55%, rgba(16, 8, 72, 0.80) 100%);
+      z-index: 2;
     }
 
-    .fingers-alert.visible {
+    .gauge-content {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: 1.2cqw;
+    }
+
+    .gauge-svg {
+      width: 36cqw;
+      height: auto;
+      overflow: visible;
+      filter: drop-shadow(0 1cqw 2.2cqw rgba(5, 2, 30, 0.48));
+    }
+
+    .gauge-arc-fill {
+      will-change: stroke-dashoffset;
+    }
+
+    .gauge-needle-group {
+      will-change: transform;
+      transform-origin: 210px 205px;
+    }
+
+    .big-percent {
       display: inline-block;
-    }
-
-    @keyframes pulse {
-      from { opacity: 0.65; }
-      to { opacity: 1; }
+      white-space: nowrap;
+      font-family: 'Pilar', 'Story', sans-serif;
+      font-weight: 400;
+      font-size: 7.3cqw;
+      line-height: 0.96;
+      letter-spacing: -0.015em;
+      color: #f2f2f5;
+      margin-top: 1.4cqw;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0.5cqw 2cqw rgba(6, 2, 34, 0.55);
     }
   </style>
 </head>
 <body>
-  <div class="stage">
-    <header class="topbar">
-      <div class="brand-pill">
-        <div class="brand-title">Викторина • <span id="seasonLabel">Зимний кубок</span></div>
+  <main class="stage-wrapper">
+    <section id="slideRoot" class="visme-slide" aria-label="Сбор на экспедицию в Японию">
+      <header class="chevron-banner">
+        <h1 id="displayTitle" class="chevron-title">Сбор на экспедицию в Японию</h1>
+      </header>
+
+      <div class="left-column">
+        <div class="info-block">
+          <svg class="flag-icon" viewBox="8.6 3 30.5 40.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M11 6V42" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M11 9H37L31.5 17.5L37 26H11" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="11" cy="5.5" r="2.2" fill="#FFFFFF" />
+          </svg>
+
+          <p class="info-text">
+            Донатить можно через Boosty или Телеграм<br />
+            по ссылкам в описании к этому стриму<br />
+            («сбор на экспедицию в Японию»)<br />
+            или по QR-кодам:
+          </p>
+        </div>
+
+        <div class="qr-grid">
+          <img
+            id="qrBoostyImg"
+            src="assets/qr-boosty.webp"
+            alt="Сбор на Японию через Бусти"
+            decoding="async"
+            fetchpriority="high"
+            class="qr-original-img"
+          />
+          <img
+            id="qrTelegramImg"
+            src="assets/qr-telegram.webp"
+            alt="Сбор на Японию через Телеграм"
+            decoding="async"
+            fetchpriority="high"
+            class="qr-original-img"
+          />
+        </div>
       </div>
 
-      <div class="scoreboard">
-        <div class="player">
-          <span class="vabank-pill" id="vbPillValera">Ва-банк</span>
-          <span class="player-name">Валерий</span>
-          <span class="player-score valera" id="scoreValera">0</span>
-        </div>
-        <span class="score-sep">:</span>
-        <div class="player">
-          <span class="player-score alex" id="scoreAlex">0</span>
-          <span class="player-name">Алекс</span>
-          <span class="vabank-pill" id="vbPillAlex">Ва-банк</span>
+      <div class="right-area">
+        <img
+          id="tokyoBgImg"
+          src="assets/bg-tokyo.webp"
+          alt="Панорама Токио с видом на гору Фудзи и башню Tokyo Skytree"
+          decoding="async"
+          fetchpriority="high"
+          class="tokyo-bg-img"
+        />
+        <div class="tokyo-tint" aria-hidden="true"></div>
+
+        <div class="gauge-content">
+          <svg class="gauge-svg" viewBox="0 0 420 230" role="img" aria-label="Полукруговая диаграмма прогресса сбора">
+            <path d="M 60 205 A 150 150 0 0 1 360 205" fill="none" stroke="#0E034B" stroke-width="86" stroke-linecap="butt" />
+            <path id="mainGaugeArc" class="gauge-arc-fill" d="M 60 205 A 150 150 0 0 1 360 205" fill="none" stroke="#008B68" stroke-width="86" stroke-linecap="butt" />
+            <g id="mainGaugeNeedle" class="gauge-needle-group">
+              <polygon points="205.5,205 214.5,205 211.5,58 208.5,58" fill="#FFFFFF" />
+              <polygon points="210,44 203,62 217,62" fill="#FFFFFF" />
+            </g>
+            <circle cx="210" cy="205" r="13" fill="#FFFFFF" />
+          </svg>
+
+          <div id="displayPercent" class="big-percent">25,34%</div>
         </div>
       </div>
-    </header>
-
-    <main class="main-area">
-      <section class="standby-screen" id="standbyScreen">
-        <div class="standby-card">
-          <img class="standby-logo" src="data:image/png;base64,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cQ5x/zHtxIVCQuiQJFUbf3Zpoa/57fHxkdAjbwttprSvb+4VxQIAvZrEr6mk37f++2SPYLaN3/8bA7fa2SDWegDSxcZ2ZazTUtLHOBg4tJ7/id+91fN2nCGFZPSCJgAwr9zqo8o9265fB791/M/ft5IN3tqylOKPmTYvU4pX+p5aYUbfvaWLJ3mB7YaIRgQA7AWPUpqzVHJIXuzbD1cJ1vP252vEVHAgBcVW//SrVpxI6LWdNt8HkbwAAABjIHkBAAB2xmkjAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADANJIXAAAAAADAtA8UAQAAGMGV8etrqCIAAOz47fHxkVIAAAAAAABmsWwEAAAAAACYRvICAAAAAACYRvICAAAAAACY9n/mvpI/C/SwYQAAAABJRU5ErkJggg==" alt="Викторина!">
-          <p class="standby-sub">Четыре варианта ответа, обратный отсчет и показ карточек в камеру</p>
-          <div class="standby-meta" id="bankStatsText">Подключение к таблице...</div>
-        </div>
-      </section>
-
-      <section class="quiz-screen" id="quizScreen">
-        <div class="question-box">
-          <div class="question-header">
-            <span class="category-badge" id="categoryBadge">ВИКТОРИНА</span>
-          </div>
-          <h2 class="question-text" id="questionText"></h2>
-        </div>
-        <div class="options-grid" id="optionsGrid"></div>
-        <div class="explanation-box" id="explanationBox"></div>
-      </section>
-    </main>
-
-    <footer class="footer-bar">
-      <div class="timer-rider-row">
-        <div class="timer-digits" id="timerDigits">25</div>
-        <span class="fingers-alert" id="fingersAlert">КАРТОЧКИ В КАДР!</span>
-      </div>
-      <div class="timer-track" id="timerTrack">
-        <div class="timer-fill" id="timerFill"></div>
-      </div>
-    </footer>
-  </div>
+    </section>
+  </main>
 
   <script>
-    const STORAGE_KEY = 'moulture_quiz_config_v2';
-    const POLL_MS = 2000;
+    (function () {
+      'use strict';
 
-    const obs = {
-      apiUrl: '',
-      clockOffset: 0,
-      connectedOnce: false,
-      initialized: false,
-      connError: '',
-      errorCount: 0,
-      live: {
-        version: 0,
-        season_name: 'Зимний кубок',
-        score_valera: 0,
-        score_alex: 0,
-        timer_seconds: 25,
-        sound_on: true,
-        screen: 'standby',
-        question: null,
-        revealed: false,
-        vabank_valera: false,
-        vabank_alex: false,
-        timer_status: 'stopped',
-        timer_start_ts: 0,
-        timer_end_ts: 0,
-        timer_remaining: 25,
-        stats: { total: 0, used: 0, unused: 0 }
-      },
-      lastRenderedVersion: -1,
-      lastStartKey: null,
-      lastTickKey: null,
-      lastGongKey: null,
-      revealedChimePlayedForId: null,
-      audioCtx: null
-    };
+      const DEFAULT_STATE = {
+        title: 'Сбор на экспедицию в Японию',
+        currentAmount: 195161,
+        targetAmount: 770000
+      };
 
-    const $ = (id) => document.getElementById(id);
+      const STORAGE_KEY = 'japan_expedition_fundraiser_v1';
+      const ARC_LENGTH = Math.PI * 150;
+      let appState = Object.assign({}, DEFAULT_STATE);
+      let animFrameId = null;
+      let lockedTargetText = '25,34%';
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+      function safeGet(key) {
+        try { return localStorage.getItem(key); } catch (_) { return null; }
+      }
 
-    /* Плавный градиент таймера: от базового #6b5dd7 к ярко-красному #ff1a1a */
-    function timerBarColorAt(t) {
-      const p = Math.max(0, Math.min(1, t));
-      const h = 246.9 + (360 - 246.9) * p;
-      const s = 60.4 + (100 - 60.4) * p;
-      const l = 60.4 + (53 - 60.4) * p;
-      return `hsl(${h.toFixed(1)}, ${s.toFixed(1)}%, ${l.toFixed(1)}%)`;
-    }
+      function computePercent(current, target) {
+        const safeTarget = Number(target) > 0 ? Number(target) : 1;
+        const safeCurrent = Math.max(0, Number(current) || 0);
+        const raw = (safeCurrent / safeTarget) * 100;
+        const truncated = Math.floor(raw * 100) / 100;
+        return {
+          raw,
+          display: truncated.toFixed(2).replace('.', ',') + '%',
+          clamped: Math.max(0, Math.min(100, raw))
+        };
+      }
 
-    /* Плавный переход цвета цифр таймера от базового белого к ярко-красному (#ff2424) */
-    function timerDigitsColorAt(t) {
-      const p = Math.pow(Math.max(0, Math.min(1, t)), 1.35);
-      const r = Math.round(242 + (255 - 242) * p);
-      const g = Math.round(245 + (36 - 245) * p);
-      const b = Math.round(250 + (36 - 250) * p);
-      return `rgb(${r}, ${g}, ${b})`;
-    }
-
-    /* Аудиодвижок (Web Audio API) */
-    function getAudioCtx() {
-      if (!obs.live.sound_on) return null;
-      try {
-        if (!obs.audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          obs.audioCtx = new Ctx();
+      function fitPercentToGauge() {
+        const svg = document.querySelector('.gauge-svg');
+        const el = document.getElementById('displayPercent');
+        if (!svg || !el) return;
+        const svgRect = svg.getBoundingClientRect();
+        if (!svgRect.width) return;
+        const targetWidth = svgRect.width * (386 / 420);
+        const prevText = el.textContent;
+        el.textContent = lockedTargetText || prevText;
+        const refSize = 100;
+        el.style.fontSize = refSize + 'px';
+        const measuredWidth = el.getBoundingClientRect().width;
+        el.textContent = prevText;
+        if (measuredWidth > 0) {
+          el.style.fontSize = (refSize * (targetWidth / measuredWidth)) + 'px';
         }
-        if (obs.audioCtx.state === 'suspended') {
-          obs.audioCtx.resume();
+      }
+
+      function setGaugeVisual(clampedVal) {
+        const v = Math.max(0, Math.min(100, clampedVal));
+        const arc = document.getElementById('mainGaugeArc');
+        const needle = document.getElementById('mainGaugeNeedle');
+        if (!arc || !needle) return;
+        arc.style.strokeDasharray = `${ARC_LENGTH} ${ARC_LENGTH}`;
+        arc.style.strokeDashoffset = `${ARC_LENGTH * (1 - v / 100)}`;
+        needle.style.transform = `rotate(${-90 + (v / 100) * 180}deg)`;
+      }
+
+      function formatAnimatedPercent(val, padTwoDigits) {
+        const truncated = Math.floor(Math.max(0, val) * 100) / 100;
+        const parts = truncated.toFixed(2).split('.');
+        const intPart = padTwoDigits ? parts[0].padStart(2, '0') : parts[0];
+        return `${intPart},${parts[1]}%`;
+      }
+
+      function playTachometerAnimation(targetRaw, targetClamped, finalDisplay) {
+        if (animFrameId !== null) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
         }
-        return obs.audioCtx;
-      } catch (e) {
-        return null;
-      }
-    }
 
-    /* 1. Сигнал начала отсчета времени */
-    function soundCountdownStart() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const notes = [587.33, 880.0];
+        const el = document.getElementById('displayPercent');
+        lockedTargetText = finalDisplay;
+        el.textContent = finalDisplay;
+        fitPercentToGauge();
 
-      notes.forEach((freq, idx) => {
-        const t = now + idx * 0.085;
-        const osc = ctx.createOscillator();
-        const overtone = ctx.createOscillator();
-        const gain = ctx.createGain();
+        const padTwo = targetRaw >= 10;
+        setGaugeVisual(0);
+        el.textContent = formatAnimatedPercent(0, padTwo);
 
-        osc.type = 'triangle';
-        overtone.type = 'sine';
-        osc.frequency.setValueAtTime(freq, t);
-        overtone.frequency.setValueAtTime(freq * 2, t);
+        const SWEEP_MS = 2600;
+        const BOUNCE_MS = 2300;
+        const TOTAL_MS = SWEEP_MS + BOUNCE_MS;
+        const bounceAmp = targetClamped > 0 ? Math.min(6.5, Math.max(2.4, targetClamped * 0.14)) : 0;
+        let startTime = null;
 
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.linearRampToValueAtTime(0.11, t + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+        function step(ts) {
+          if (startTime === null) startTime = ts;
+          const elapsed = ts - startTime;
 
-        const ovGain = ctx.createGain();
-        ovGain.gain.setValueAtTime(0.035, t);
-        ovGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-
-        osc.connect(gain);
-        overtone.connect(ovGain);
-        ovGain.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(t);
-        overtone.start(t);
-        osc.stop(t + 0.3);
-        overtone.stop(t + 0.18);
-      });
-    }
-
-    /* 2. Нарастающий сигнал каждой секунды из последних 10 (10 -> 1) */
-    function soundCountdownTick(sec) {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const step = Math.max(0, Math.min(9, 10 - sec));
-      const baseFreq = 520 * Math.pow(1.095, step);
-      const sharpness = step / 9;
-
-      const oscMain = ctx.createOscillator();
-      const oscSharp = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
-      const mainGain = ctx.createGain();
-      const sharpGain = ctx.createGain();
-      const master = ctx.createGain();
-
-      oscMain.type = step < 5 ? 'triangle' : 'sawtooth';
-      oscSharp.type = 'square';
-
-      oscMain.frequency.setValueAtTime(baseFreq, now);
-      oscSharp.frequency.setValueAtTime(baseFreq * 2, now);
-
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(1400 + sharpness * 4200, now);
-      filter.Q.setValueAtTime(1.5 + sharpness * 4.5, now);
-
-      const peak = 0.065 + sharpness * 0.05;
-      const dur = 0.115 - sharpness * 0.02;
-
-      mainGain.gain.setValueAtTime(1.0, now);
-      sharpGain.gain.setValueAtTime(0.08 + sharpness * 0.28, now);
-
-      master.gain.setValueAtTime(0.0001, now);
-      master.gain.linearRampToValueAtTime(peak, now + 0.006);
-      master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-      oscMain.connect(mainGain);
-      oscSharp.connect(sharpGain);
-      mainGain.connect(filter);
-      sharpGain.connect(filter);
-      filter.connect(master);
-      master.connect(ctx.destination);
-
-      oscMain.start(now);
-      oscSharp.start(now);
-      oscMain.stop(now + dur + 0.02);
-      oscSharp.stop(now + dur + 0.02);
-    }
-
-    /* 3. Металлический гонг на отметке 0 */
-    function soundGong() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-
-      const master = ctx.createGain();
-      master.gain.setValueAtTime(0.85, now);
-      master.connect(ctx.destination);
-
-      const fundamental = 156;
-      const partials = [
-        { ratio: 1.00, detune: 0,    amp: 0.24, decay: 2.8, type: 'sine',     delay: 0 },
-        { ratio: 1.00, detune: 14,   amp: 0.18, decay: 2.6, type: 'sine',     delay: 0.015 },
-        { ratio: 1.49, detune: -8,   amp: 0.14, decay: 2.3, type: 'triangle', delay: 0.01 },
-        { ratio: 2.02, detune: 11,   amp: 0.12, decay: 2.0, type: 'sine',     delay: 0.02 },
-        { ratio: 2.74, detune: -12,  amp: 0.09, decay: 1.6, type: 'triangle', delay: 0.025 },
-        { ratio: 3.41, detune: 9,    amp: 0.07, decay: 1.3, type: 'sine',     delay: 0.03 },
-        { ratio: 4.19, detune: -7,   amp: 0.05, decay: 1.0, type: 'sine',     delay: 0.01 },
-        { ratio: 5.38, detune: 15,   amp: 0.035,decay: 0.75,type: 'sine',     delay: 0 }
-      ];
-
-      partials.forEach((p) => {
-        const t = now + p.delay;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = p.type;
-        osc.frequency.setValueAtTime(fundamental * p.ratio, t);
-        osc.detune.setValueAtTime(p.detune, t);
-        osc.frequency.exponentialRampToValueAtTime(fundamental * p.ratio * 0.992, t + p.decay);
-
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.linearRampToValueAtTime(p.amp, t + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + p.decay);
-
-        osc.connect(gain);
-        gain.connect(master);
-        osc.start(t);
-        osc.stop(t + p.decay + 0.05);
-      });
-
-      const bufSize = Math.floor(ctx.sampleRate * 0.35);
-      const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-      const ch = noiseBuf.getChannelData(0);
-      for (let i = 0; i < bufSize; i++) {
-        ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.08));
-      }
-      const noise = ctx.createBufferSource();
-      noise.buffer = noiseBuf;
-      const bp = ctx.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(850, now);
-      bp.Q.setValueAtTime(1.2, now);
-      const nGain = ctx.createGain();
-      nGain.gain.setValueAtTime(0.18, now);
-      nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
-
-      noise.connect(bp);
-      bp.connect(nGain);
-      nGain.connect(master);
-      noise.start(now);
-      noise.stop(now + 0.35);
-    }
-
-    /* 4. Короткий джингл с эхом при показе правильного ответа */
-    function soundRevealJingle() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-
-      const dryBus = ctx.createGain();
-      const wetInput = ctx.createGain();
-      const delay = ctx.createDelay(1.0);
-      const feedback = ctx.createGain();
-      const echoFilter = ctx.createBiquadFilter();
-      const wetOut = ctx.createGain();
-
-      dryBus.gain.setValueAtTime(0.85, now);
-      wetInput.gain.setValueAtTime(0.65, now);
-      delay.delayTime.setValueAtTime(0.21, now);
-      feedback.gain.setValueAtTime(0.42, now);
-      echoFilter.type = 'lowpass';
-      echoFilter.frequency.setValueAtTime(2200, now);
-      wetOut.gain.setValueAtTime(0.55, now);
-
-      dryBus.connect(ctx.destination);
-      wetInput.connect(delay);
-      delay.connect(echoFilter);
-      echoFilter.connect(wetOut);
-      wetOut.connect(ctx.destination);
-      echoFilter.connect(feedback);
-      feedback.connect(delay);
-
-      const notes = [
-        { freq: 523.25, offset: 0.00, dur: 0.24, vol: 0.11 },
-        { freq: 659.25, offset: 0.075, dur: 0.24, vol: 0.11 },
-        { freq: 783.99, offset: 0.15, dur: 0.28, vol: 0.12 },
-        { freq: 1046.50, offset: 0.23, dur: 0.52, vol: 0.14 }
-      ];
-
-      notes.forEach((n) => {
-        const t = now + n.offset;
-        const osc1 = ctx.createOscillator();
-        const osc2 = ctx.createOscillator();
-        const env = ctx.createGain();
-        const ovEnv = ctx.createGain();
-
-        osc1.type = 'triangle';
-        osc2.type = 'sine';
-        osc1.frequency.setValueAtTime(n.freq, t);
-        osc2.frequency.setValueAtTime(n.freq * 2, t);
-
-        env.gain.setValueAtTime(0.0001, t);
-        env.gain.linearRampToValueAtTime(n.vol, t + 0.012);
-        env.gain.exponentialRampToValueAtTime(0.0001, t + n.dur);
-
-        ovEnv.gain.setValueAtTime(n.vol * 0.3, t);
-        ovEnv.gain.exponentialRampToValueAtTime(0.0001, t + n.dur * 0.65);
-
-        osc1.connect(env);
-        osc2.connect(ovEnv);
-        ovEnv.connect(env);
-        env.connect(dryBus);
-        env.connect(wetInput);
-
-        osc1.start(t);
-        osc2.start(t);
-        osc1.stop(t + n.dur + 0.04);
-        osc2.stop(t + n.dur + 0.04);
-      });
-    }
-
-    function resolveApiUrl() {
-      const params = new URLSearchParams(window.location.search);
-      const fromUrl = (params.get('api') || '').trim();
-      if (fromUrl) {
-        obs.apiUrl = fromUrl;
-        try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-          saved.apiUrl = fromUrl;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-        } catch (e) {}
-        return;
-      }
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        obs.apiUrl = (saved.apiUrl || '').trim();
-      } catch (e) {}
-    }
-
-    function renderBankStatus() {
-      const el = $('bankStatsText');
-      const stats = obs.live.stats || { total: 0, used: 0, unused: 0 };
-
-      if (!obs.apiUrl) {
-        el.classList.add('error');
-        el.textContent = 'Не указана ссылка ?api=... — скопируй ссылку для OBS в пульте control.html';
-        return;
-      }
-
-      if (obs.connError) {
-        el.classList.add('error');
-        el.textContent = obs.connError;
-        return;
-      }
-
-      el.classList.remove('error');
-      if (!obs.connectedOnce) {
-        el.textContent = 'Подключение к таблице...';
-      } else if (stats.unused > 0) {
-        el.textContent = `В колоде готово вопросов: ${stats.unused} (сыграно: ${stats.used})`;
-      } else {
-        el.textContent = 'Колода пуста — добавь вопросы через пульт управления.';
-      }
-    }
-
-    function getSizeClass(text, longLen, veryLongLen) {
-      if (text.length > veryLongLen) return ' very-long';
-      if (text.length > longLen) return ' long';
-      return '';
-    }
-
-    function renderStaticState() {
-      const l = obs.live;
-      $('seasonLabel').textContent = l.season_name || 'Зимний кубок';
-      $('scoreValera').textContent = l.score_valera || 0;
-      $('scoreAlex').textContent = l.score_alex || 0;
-      $('vbPillValera').classList.toggle('active', Boolean(l.vabank_valera));
-      $('vbPillAlex').classList.toggle('active', Boolean(l.vabank_alex));
-
-      renderBankStatus();
-
-      if (l.screen !== 'question' || !l.question) {
-        $('standbyScreen').classList.remove('hidden');
-        $('quizScreen').classList.remove('active');
-        return;
-      }
-
-      $('standbyScreen').classList.add('hidden');
-      $('quizScreen').classList.add('active');
-      $('categoryBadge').textContent = l.question.category || 'ВИКТОРИНА';
-
-      const qEl = $('questionText');
-      const qText = l.question.question || '';
-      qEl.textContent = qText;
-      qEl.classList.toggle('long', qText.length > 92);
-
-      const grid = $('optionsGrid');
-      grid.innerHTML = '';
-
-      (l.question.options || []).forEach((rawOpt, idx) => {
-        const num = idx + 1;
-        const parts = String(rawOpt).split('||');
-        const mainText = parts[0].trim();
-        const subText = parts[1] ? parts[1].trim() : '';
-
-        const card = document.createElement('div');
-        card.className = 'option-card';
-        if (l.revealed) {
-          if (num === Number(l.question.correct)) {
-            card.classList.add('correct');
+          if (elapsed < SWEEP_MS) {
+            const t = elapsed / SWEEP_MS;
+            const eased = 1 - Math.pow(1 - t, 3.2);
+            setGaugeVisual(targetClamped * eased);
+            el.textContent = formatAnimatedPercent(targetRaw * eased, padTwo);
+            animFrameId = requestAnimationFrame(step);
+          } else if (elapsed < TOTAL_MS) {
+            const u = (elapsed - SWEEP_MS) / BOUNCE_MS;
+            const oscillation = bounceAmp * Math.exp(-3.4 * u) * Math.sin(u * Math.PI * 5.5);
+            setGaugeVisual(targetClamped + oscillation);
+            el.textContent = finalDisplay;
+            animFrameId = requestAnimationFrame(step);
           } else {
-            card.classList.add('dimmed');
+            setGaugeVisual(targetClamped);
+            el.textContent = finalDisplay;
+            fitPercentToGauge();
+            animFrameId = null;
           }
         }
 
-        const mainSize = getSizeClass(mainText, 36, 72);
-        const subSize = getSizeClass(subText, 46, 82);
+        animFrameId = requestAnimationFrame(step);
+      }
 
-        card.innerHTML = `
-          <div class="option-num">${num}</div>
-          <div class="option-content">
-            <div class="option-main${mainSize}">${escapeHtml(mainText)}</div>
-            ${subText ? `<div class="option-sub${subSize}">${escapeHtml(subText)}</div>` : ''}
-          </div>
-        `;
-        grid.appendChild(card);
+      function render() {
+        const pct = computePercent(appState.currentAmount, appState.targetAmount);
+        document.getElementById('displayTitle').textContent = appState.title || DEFAULT_STATE.title;
+        playTachometerAnimation(pct.raw, pct.clamped, pct.display);
+      }
+
+      async function fetchLatestData() {
+        const localRaw = safeGet(STORAGE_KEY);
+        if (localRaw) {
+          try { appState = Object.assign({}, DEFAULT_STATE, JSON.parse(localRaw)); } catch (_) {}
+        }
+        if (window.location.protocol === 'https:' && window.location.hostname && !window.location.hostname.includes('googleusercontent')) {
+          try {
+            const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+            if (res.ok) {
+              appState = Object.assign({}, DEFAULT_STATE, await res.json());
+            }
+          } catch (_) {}
+        }
+      }
+
+      async function waitForVisualAssets() {
+        const imgs = Array.from(document.querySelectorAll('img'));
+        const imgPromises = imgs.map((img) => {
+          if (img.complete && img.naturalWidth > 0) {
+            return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+          }
+          return new Promise((resolve) => {
+            img.addEventListener('load', () => {
+              if (img.decode) img.decode().catch(() => {}).finally(resolve);
+              else resolve();
+            }, { once: true });
+            img.addEventListener('error', resolve, { once: true });
+          });
+        });
+        const fontPromise = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+        // Hard safety cap of 1200ms so page never stays invisible even on a flaky network
+        await Promise.race([
+          Promise.all([fontPromise, ...imgPromises]),
+          new Promise((r) => setTimeout(r, 1200))
+        ]);
+      }
+
+      async function boot() {
+        await Promise.all([fetchLatestData(), waitForVisualAssets()]);
+        document.getElementById('slideRoot').classList.add('ready');
+        render();
+      }
+
+      window.addEventListener('resize', fitPercentToGauge);
+      if (typeof ResizeObserver !== 'undefined') {
+        const svgEl = document.querySelector('.gauge-svg');
+        if (svgEl) new ResizeObserver(fitPercentToGauge).observe(svgEl);
+      }
+
+      // When OBS switches back to this scene (even WITHOUT "Refresh browser"), fetch tiny data.json & replay instantly!
+      document.addEventListener('visibilitychange', async function () {
+        if (document.visibilityState === 'visible') {
+          await fetchLatestData();
+          render();
+        }
       });
 
-      const exp = $('explanationBox');
-      if (l.revealed && l.question.explanation) {
-        exp.textContent = l.question.explanation;
-        exp.classList.add('visible');
-      } else {
-        exp.classList.remove('visible');
-      }
-
-      if (l.revealed && l.question.id && obs.revealedChimePlayedForId !== l.question.id) {
-        obs.revealedChimePlayedForId = l.question.id;
-        soundRevealJingle();
-      }
-    }
-
-    function getRemainingSeconds() {
-      const l = obs.live;
-      if (l.screen !== 'question') {
-        return Number(l.timer_seconds) || 25;
-      }
-      if (l.revealed) return 0;
-      if (l.timer_status === 'running' && l.timer_end_ts) {
-        const serverNow = Date.now() + obs.clockOffset;
-        if (l.timer_start_ts && serverNow < l.timer_start_ts) {
-          return Number(l.timer_seconds) || 25;
-        }
-        return Math.max(0, (l.timer_end_ts - serverNow) / 1000);
-      }
-      return Math.max(0, Number(l.timer_remaining) || 0);
-    }
-
-    function tickTimerVisual() {
-      const l = obs.live;
-      const total = Math.max(1, Number(l.timer_seconds) || 25);
-      const serverNow = Date.now() + obs.clockOffset;
-      const isQuestionActive = l.screen === 'question' && !l.revealed;
-      const inPreDelay = Boolean(
-        isQuestionActive &&
-        l.timer_status === 'running' &&
-        l.timer_start_ts &&
-        serverNow < l.timer_start_ts
-      );
-
-      const rem = inPreDelay ? total : getRemainingSeconds();
-      const ceilSec = Math.ceil(rem);
-      const pct = Math.max(0, Math.min(100, (rem / total) * 100));
-
-      const progress = (isQuestionActive && !inPreDelay) ? Math.max(0, Math.min(1, 1 - (rem / total))) : 0;
-      const timeUp = isQuestionActive && !inPreDelay && rem <= 0;
-
-      const fillEl = $('timerFill');
-      const trackEl = $('timerTrack');
-      const digitsEl = $('timerDigits');
-
-      fillEl.style.width = pct + '%';
-      digitsEl.style.left = pct + '%';
-      digitsEl.style.transform = `translateX(-${pct}%)`;
-      trackEl.classList.toggle('expired', timeUp);
-
-      if (isQuestionActive && !inPreDelay) {
-        const spread = Math.sin(progress * Math.PI);
-        const pLeft = Math.max(0, progress - 0.16 * spread);
-        const pRight = Math.min(1, progress + 0.14 * spread);
-        fillEl.style.background = `linear-gradient(90deg, ${timerBarColorAt(pLeft)}, ${timerBarColorAt(pRight)})`;
-        digitsEl.style.color = timerDigitsColorAt(progress);
-      } else {
-        fillEl.style.background = 'var(--accent)';
-        digitsEl.style.color = '';
-      }
-
-      digitsEl.textContent = ceilSec;
-      $('fingersAlert').classList.toggle('visible', timeUp);
-
-      if (isQuestionActive && l.timer_status === 'running' && !inPreDelay && l.question && l.timer_end_ts) {
-        const runKey = `${l.question.id}_${l.timer_end_ts}`;
-
-        if (obs.lastStartKey !== runKey) {
-          obs.lastStartKey = runKey;
-          if (rem > 10 || rem >= total - 3) {
-            soundCountdownStart();
-          }
-        }
-
-        if (ceilSec <= 10 && ceilSec >= 1) {
-          const tickKey = `${runKey}_${ceilSec}`;
-          if (obs.lastTickKey !== tickKey) {
-            obs.lastTickKey = tickKey;
-            soundCountdownTick(ceilSec);
-          }
-        }
-
-        if (rem <= 0 && obs.lastGongKey !== runKey) {
-          obs.lastGongKey = runKey;
-          soundGong();
-        }
-      }
-    }
-
-    /* Обходная загрузка через JSONP (щадящий режим без дублирующих штормов запросов) */
-    function pollViaJsonp(url, timeoutMs = 8000) {
-      return new Promise((resolve, reject) => {
-        const cbName = '__mqCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-        const script = document.createElement('script');
-        let settled = false;
-
-        function cleanup() {
-          clearTimeout(timer);
-          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-          if (script.parentNode) script.parentNode.removeChild(script);
-        }
-
-        const timer = setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          const err = new Error('Таймаут ответа от script.google.com');
-          err.isTimeout = true;
-          reject(err);
-        }, timeoutMs);
-
-        window[cbName] = (data) => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          resolve(data);
-        };
-
-        script.onload = () => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          reject(new Error('Сервер вернул не JSONP (проверь обновление apps-script.js)'));
-        };
-
-        script.onerror = () => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          reject(new Error('Не удалось загрузить данные (проверь URL ?api=... и доступ OBS к сети)'));
-        };
-
-        const sep = url.includes('?') ? '&' : '?';
-        script.src = `${url}${sep}mode=poll&callback=${encodeURIComponent(cbName)}&_=${Date.now()}`;
-        script.async = true;
-        document.head.appendChild(script);
-      });
-    }
-
-    async function pollViaFetch(url) {
-      const sep = url.includes('?') ? '&' : '?';
-      const res = await fetch(`${url}${sep}mode=poll&_=${Date.now()}`, { method: 'GET', redirect: 'follow' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
-    }
-
-    async function pollOnce() {
-      try {
-        return await pollViaJsonp(obs.apiUrl);
-      } catch (jsonpErr) {
-        if (jsonpErr && jsonpErr.isTimeout) {
-          throw jsonpErr;
-        }
-        try {
-          return await pollViaFetch(obs.apiUrl);
-        } catch (fetchErr) {
-          throw new Error(`Ошибка связи: ${jsonpErr.message}`);
-        }
-      }
-    }
-
-    async function pollLoop() {
-      if (!obs.apiUrl) {
-        renderStaticState();
-        tickTimerVisual();
-        return;
-      }
-      try {
-        const data = await pollOnce();
-        if (data && data.ok && data.live) {
-          obs.connectedOnce = true;
-          obs.connError = '';
-          obs.errorCount = 0;
-          if (data.server_now) {
-            obs.clockOffset = data.server_now - Date.now();
-          }
-
-          const nextLive = data.live;
-
-          if (!obs.initialized) {
-            obs.initialized = true;
-            if (nextLive.question && nextLive.revealed) {
-              obs.revealedChimePlayedForId = nextLive.question.id;
-            }
-            if (nextLive.question && nextLive.timer_end_ts) {
-              const serverNow = Date.now() + obs.clockOffset;
-              const inPreOnLoad = Boolean(nextLive.timer_start_ts && serverNow < nextLive.timer_start_ts);
-              const remOnLoad = inPreOnLoad
-                ? (Number(nextLive.timer_seconds) || 25)
-                : (nextLive.timer_end_ts - serverNow) / 1000;
-              const runKey = `${nextLive.question.id}_${nextLive.timer_end_ts}`;
-              if (remOnLoad <= 0) {
-                obs.lastGongKey = runKey;
-                obs.lastStartKey = runKey;
-              } else if (!inPreOnLoad && remOnLoad < (Number(nextLive.timer_seconds) || 25) - 3) {
-                obs.lastStartKey = runKey;
-              }
-            }
-          }
-
-          obs.live = nextLive;
-          if (obs.live.version !== obs.lastRenderedVersion) {
-            obs.lastRenderedVersion = obs.live.version;
-            renderStaticState();
-          } else {
-            renderBankStatus();
-          }
-        } else {
-          obs.errorCount++;
-          obs.connError = 'Ошибка таблицы: ' + ((data && data.error) ? data.error : 'пустой ответ');
-          renderBankStatus();
-        }
-      } catch (err) {
-        obs.errorCount++;
-        obs.connError = err.message || 'Ошибка подключения к таблице';
-        renderBankStatus();
-      }
-      const nextDelay = obs.errorCount > 0 ? Math.min(8000, POLL_MS * (obs.errorCount + 1)) : POLL_MS;
-      setTimeout(pollLoop, nextDelay);
-    }
-
-    resolveApiUrl();
-    renderStaticState();
-    tickTimerVisual();
-    setInterval(tickTimerVisual, 50);
-    pollLoop();
+      boot();
+    })();
   </script>
 </body>
 </html>
