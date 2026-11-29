@@ -193,7 +193,8 @@
     }
 
     .gauge-arc-fill {
-      will-change: stroke-dashoffset;
+      opacity: 0;
+      will-change: stroke-dasharray, opacity;
     }
 
     .gauge-needle-group {
@@ -274,7 +275,7 @@
         <div class="gauge-content">
           <svg class="gauge-svg" viewBox="0 0 420 230" role="img" aria-label="Полукруговая диаграмма прогресса сбора">
             <path d="M 60 205 A 150 150 0 0 1 360 205" fill="none" stroke="#0E034B" stroke-width="86" stroke-linecap="butt" />
-            <path id="mainGaugeArc" class="gauge-arc-fill" d="M 60 205 A 150 150 0 0 1 360 205" fill="none" stroke="#008B68" stroke-width="86" stroke-linecap="butt" stroke-dasharray="471.24 471.24" stroke-dashoffset="471.24" />
+            <path id="mainGaugeArc" class="gauge-arc-fill" d="M 60 205 A 150 150 0 0 1 360 205" fill="none" stroke="#008B68" stroke-width="86" stroke-linecap="butt" stroke-dasharray="0 600" opacity="0" />
             <g id="mainGaugeNeedle" class="gauge-needle-group">
               <polygon points="205.5,205 214.5,205 211.5,58 208.5,58" fill="#FFFFFF" />
               <polygon points="210,44 203,62 217,62" fill="#FFFFFF" />
@@ -343,8 +344,9 @@
         const arc = document.getElementById('mainGaugeArc');
         const needle = document.getElementById('mainGaugeNeedle');
         if (!arc || !needle) return;
-        arc.style.strokeDasharray = `${ARC_LENGTH} ${ARC_LENGTH}`;
-        arc.style.strokeDashoffset = `${ARC_LENGTH * (1 - v / 100)}`;
+        const filledLen = (v / 100) * ARC_LENGTH;
+        arc.setAttribute('stroke-dasharray', `${filledLen} 600`);
+        arc.style.opacity = v > 0.02 ? '1' : '0';
         needle.style.transform = `rotate(${-90 + (v / 100) * 180}deg)`;
       }
 
@@ -461,7 +463,16 @@
 
       // When OBS switches back to this scene (even WITHOUT "Refresh browser"), fetch tiny data.json & replay instantly!
       document.addEventListener('visibilitychange', async function () {
-        if (document.visibilityState === 'visible') {
+        if (document.visibilityState === 'hidden') {
+          if (animFrameId !== null) {
+            cancelAnimationFrame(animFrameId);
+            animFrameId = null;
+          }
+          setGaugeVisual(0);
+          const el = document.getElementById('displayPercent');
+          if (el) el.textContent = '00,00%';
+        } else if (document.visibilityState === 'visible') {
+          setGaugeVisual(0);
           await fetchLatestData();
           render();
         }
