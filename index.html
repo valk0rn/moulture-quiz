@@ -193,8 +193,7 @@
     }
 
     .gauge-arc-fill {
-      opacity: 0;
-      will-change: stroke-dasharray, opacity;
+      pointer-events: none;
     }
 
     .gauge-needle-group {
@@ -275,7 +274,7 @@
         <div class="gauge-content">
           <svg class="gauge-svg" viewBox="0 0 420 230" role="img" aria-label="Полукруговая диаграмма прогресса сбора">
             <path d="M 60 205 A 150 150 0 0 1 360 205" fill="none" stroke="#0E034B" stroke-width="86" stroke-linecap="butt" />
-            <path id="mainGaugeArc" class="gauge-arc-fill" d="M 60 205 A 150 150 0 0 1 360 205" fill="none" stroke="#008B68" stroke-width="86" stroke-linecap="butt" stroke-dasharray="0 600" opacity="0" />
+            <path id="mainGaugeArc" class="gauge-arc-fill" d="" fill="none" stroke="#008B68" stroke-width="86" stroke-linecap="butt" />
             <g id="mainGaugeNeedle" class="gauge-needle-group">
               <polygon points="205.5,205 214.5,205 211.5,58 208.5,58" fill="#FFFFFF" />
               <polygon points="210,44 203,62 217,62" fill="#FFFFFF" />
@@ -344,9 +343,14 @@
         const arc = document.getElementById('mainGaugeArc');
         const needle = document.getElementById('mainGaugeNeedle');
         if (!arc || !needle) return;
-        const filledLen = (v / 100) * ARC_LENGTH;
-        arc.setAttribute('stroke-dasharray', `${filledLen} 600`);
-        arc.style.opacity = v > 0.02 ? '1' : '0';
+        if (v <= 0.05) {
+          arc.setAttribute('d', '');
+        } else {
+          const rad = Math.PI * (1 - v / 100);
+          const ex = (210 + 150 * Math.cos(rad)).toFixed(2);
+          const ey = (205 - 150 * Math.sin(rad)).toFixed(2);
+          arc.setAttribute('d', `M 60 205 A 150 150 0 0 1 ${ex} ${ey}`);
+        }
         needle.style.transform = `rotate(${-90 + (v / 100) * 180}deg)`;
       }
 
