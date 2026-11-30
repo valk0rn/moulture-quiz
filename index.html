@@ -90,6 +90,13 @@
       gap: 0.95vw;
     }
 
+    .player-name-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
     .player-name {
       font-family: 'Rubik', sans-serif;
       font-size: clamp(24px, 2vw, 40px);
@@ -126,18 +133,25 @@
 
     .vabank-pill {
       display: none;
+      position: absolute;
+      top: calc(100% + 0.45vh);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
       font-family: 'Rubik', sans-serif;
-      font-size: clamp(15px, 1.1vw, 22px);
+      font-size: clamp(14px, 1.05vw, 21px);
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 0.5vh 0.9vw;
+      letter-spacing: 0.06em;
+      padding: 0.35vh 0.75vw;
       border-radius: 0;
       background: transparent;
       color: #ff8e8e;
       border: 2px solid rgba(224, 90, 90, 0.85);
+      line-height: 1.05;
       text-shadow: var(--text-shadow);
       white-space: nowrap;
+      pointer-events: none;
     }
 
     .vabank-pill.active {
@@ -485,15 +499,19 @@
 
       <div class="scoreboard">
         <div class="player">
-          <span class="vabank-pill" id="vbPillValera">Риск +5 / −5</span>
-          <span class="player-name">Валерий</span>
+          <div class="player-name-wrap">
+            <span class="player-name">Валерий</span>
+            <span class="vabank-pill" id="vbPillValera">РИСК!</span>
+          </div>
           <span class="player-score valera" id="scoreValera">0</span>
         </div>
         <span class="score-sep">:</span>
         <div class="player">
           <span class="player-score alex" id="scoreAlex">0</span>
-          <span class="player-name">Алекс</span>
-          <span class="vabank-pill" id="vbPillAlex">Риск +5 / −5</span>
+          <div class="player-name-wrap">
+            <span class="player-name">Алекс</span>
+            <span class="vabank-pill" id="vbPillAlex">РИСК!</span>
+          </div>
         </div>
       </div>
     </header>
