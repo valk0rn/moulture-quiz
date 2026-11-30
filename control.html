@@ -1051,7 +1051,7 @@
     $('btnNext').addEventListener('click', async () => {
       logMsg('Выбираю случайный вопрос для OBS...');
       const r = await apiPost({ action: 'nextQuestion' });
-      if (r) logMsg('Вопрос отправлен в OBS. Отсчет начнется через 8 секунд.');
+      if (r) logMsg('Вопрос отправлен в OBS. Отсчет начнется через 15 секунд.');
     });
 
     $('btnTimerToggle').addEventListener('click', async () => {
