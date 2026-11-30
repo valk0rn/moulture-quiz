@@ -465,14 +465,14 @@
         </section>
 
         <section class="card">
-          <div class="card-title">Очки раунда и Ва-банк</div>
+          <div class="card-title">Очки раунда и Риск (+5 / −5)</div>
           <div class="btn-grid">
-            <div class="toggle-chip" id="vbValera">Ва-банк: Валерий</div>
-            <div class="toggle-chip" id="vbAlex">Ва-банк: Алекс</div>
+            <div class="toggle-chip" id="vbValera">Риск (+5 / −5): Валерий</div>
+            <div class="toggle-chip" id="vbAlex">Риск (+5 / −5): Алекс</div>
             <button class="btn" id="btnScoreBoth">Оба угадали (+1 / +1)</button>
             <button class="btn" id="btnScoreNone">Оба мимо (0 / 0)</button>
-            <button class="btn" id="btnScoreValera">Только Валерий (+2)</button>
-            <button class="btn" id="btnScoreAlex">Только Алекс (+2)</button>
+            <button class="btn" id="btnScoreValera">Только Валерий (+2 / 0)</button>
+            <button class="btn" id="btnScoreAlex">Только Алекс (0 / +2)</button>
           </div>
           <div class="manual-row">
             <div class="manual-group">
@@ -737,8 +737,21 @@
       $('seasonSubtitle').textContent = `${l.season_name || 'Зимний кубок'} · управление экраном OBS из браузера`;
       $('scoreValera').textContent = l.score_valera || 0;
       $('scoreAlex').textContent = l.score_alex || 0;
-      $('vbValera').classList.toggle('active', Boolean(l.vabank_valera));
-      $('vbAlex').classList.toggle('active', Boolean(l.vabank_alex));
+      const vRisk = Boolean(l.vabank_valera);
+      const aRisk = Boolean(l.vabank_alex);
+      $('vbValera').classList.toggle('active', vRisk);
+      $('vbAlex').classList.toggle('active', aRisk);
+
+      const fmtDelta = (n) => (n > 0 ? `+${n}` : (n < 0 ? `−${Math.abs(n)}` : '0'));
+      const calcPair = (vRight, aRight) => {
+        const dV = vRisk ? (vRight ? 5 : -5) : (vRight ? (aRight ? 1 : 2) : 0);
+        const dA = aRisk ? (aRight ? 5 : -5) : (aRight ? (vRight ? 1 : 2) : 0);
+        return `${fmtDelta(dV)} / ${fmtDelta(dA)}`;
+      };
+      $('btnScoreBoth').textContent = `Оба угадали (${calcPair(true, true)})`;
+      $('btnScoreNone').textContent = `Оба мимо (${calcPair(false, false)})`;
+      $('btnScoreValera').textContent = `Только Валерий (${calcPair(true, false)})`;
+      $('btnScoreAlex').textContent = `Только Алекс (${calcPair(false, true)})`;
       $('btnToggleSound').textContent = 'Звук в OBS: ' + (l.sound_on ? 'ВКЛ' : 'ВЫКЛ');
 
       const st = l.stats || { total: 0, used: 0, unused: 0 };
@@ -1062,11 +1075,13 @@
     });
 
     $('vbValera').addEventListener('click', async () => {
-      await apiPost({ action: 'setVabank', vabank_valera: !ctrl.live.vabank_valera });
+      const r = await apiPost({ action: 'setVabank', vabank_valera: !ctrl.live.vabank_valera });
+      if (r) logMsg('Риск (+5 / −5) для Валерия: ' + (r.live.vabank_valera ? 'ВКЛ.' : 'ВЫКЛ.'));
     });
 
     $('vbAlex').addEventListener('click', async () => {
-      await apiPost({ action: 'setVabank', vabank_alex: !ctrl.live.vabank_alex });
+      const r = await apiPost({ action: 'setVabank', vabank_alex: !ctrl.live.vabank_alex });
+      if (r) logMsg('Риск (+5 / −5) для Алекса: ' + (r.live.vabank_alex ? 'ВКЛ.' : 'ВЫКЛ.'));
     });
 
     async function sendRoundScore(vRight, aRight) {
