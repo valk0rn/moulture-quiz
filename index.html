@@ -374,6 +374,7 @@
 
     .standby-meta.major-tom {
       color: var(--accent);
+      font-size: clamp(24px, 2.1vw, 42px);
     }
 
     .standby-meta.intro-hidden {
@@ -1059,7 +1060,7 @@
       el.classList.remove('error');
       if (!obs.connectedOnce) {
         el.classList.add('major-tom');
-        el.textContent = 'Ground Control to Major Tom . . .';
+        el.textContent = 'Ground Control to Major Tom . . . . . .';
       } else if (stats.unused > 0) {
         el.classList.remove('major-tom');
         el.textContent = `В колоде готово вопросов: ${stats.unused} (сыграно: ${stats.used})`;
@@ -1073,7 +1074,8 @@
       obs.introTimers.forEach((tid) => clearTimeout(tid));
       obs.introTimers = [];
       obs.introMetaDone = true;
-      finishIntroAnimations();
+      const logoEl = $('standbyLogo');
+      if (logoEl) logoEl.classList.remove('intro-animate');
       const subEl = $('standbySub');
       if (subEl) subEl.classList.remove('intro-animate');
       const metaEl = $('bankStatsText');
@@ -1084,8 +1086,9 @@
       const beatStart = 1950;
       const beatDur = 460;
       // Subtitle appears at beatStart + 2*beatDur (2870ms)
-      // Major Tom appears 2 beats later: beatStart + 4*beatDur (3790ms)
-      const majorStart = beatStart + 4 * beatDur;
+      // Major Tom appears 6 beats later: beatStart + 8*beatDur (5630ms)
+      const subStart = beatStart + 2 * beatDur;
+      const majorStart = subStart + 6 * beatDur;
       const el = $('bankStatsText');
       if (!el || !obs.apiUrl) {
         obs.introMetaDone = true;
@@ -1096,7 +1099,10 @@
         { delay: majorStart,               text: 'Ground Control to Major Tom' },
         { delay: majorStart + beatDur,     text: 'Ground Control to Major Tom .' },
         { delay: majorStart + 2 * beatDur, text: 'Ground Control to Major Tom . .' },
-        { delay: majorStart + 3 * beatDur, text: 'Ground Control to Major Tom . . .' }
+        { delay: majorStart + 3 * beatDur, text: 'Ground Control to Major Tom . . .' },
+        { delay: majorStart + 4 * beatDur, text: 'Ground Control to Major Tom . . . .' },
+        { delay: majorStart + 5 * beatDur, text: 'Ground Control to Major Tom . . . . .' },
+        { delay: majorStart + 6 * beatDur, text: 'Ground Control to Major Tom . . . . . .' }
       ];
 
       steps.forEach((st) => {
@@ -1108,11 +1114,11 @@
         }, st.delay));
       });
 
-      // On the next beat after 3 dots, switch to deck status ("В колоде...")
+      // On the next beat after 6 dots, switch to deck status ("В колоде...")
       obs.introTimers.push(setTimeout(() => {
         obs.introMetaDone = true;
         renderBankStatus();
-      }, majorStart + 4 * beatDur));
+      }, majorStart + 7 * beatDur));
 
       // Remove intro animation classes cleanly after final lilac flash finishes
       obs.introTimers.push(setTimeout(() => {
@@ -1145,8 +1151,7 @@
         return;
       }
 
-      const logoEl = $('standbyLogo');
-      if (logoEl) logoEl.classList.remove('intro-animate');
+      finishIntroAnimations();
       $('standbyScreen').classList.add('hidden');
       $('quizScreen').classList.add('active');
       $('categoryBadge').textContent = l.question.category || 'ВИКТОРИНА';
