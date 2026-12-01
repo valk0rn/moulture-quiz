@@ -359,8 +359,8 @@
 
     .standby-meta {
       margin-top: 0.8vh;
-      font-size: clamp(20px, 1.45vw, 28px);
-      color: var(--text-muted);
+      font-size: clamp(24px, 2.1vw, 42px);
+      color: var(--accent);
       padding: 0.8vh 1.4vw;
       background: transparent;
       border: none;
@@ -1063,7 +1063,7 @@
         el.textContent = 'Ground Control to Major Tom . . . . . .';
       } else if (stats.unused > 0) {
         el.classList.remove('major-tom');
-        el.textContent = `В колоде готово вопросов: ${stats.unused} (сыграно: ${stats.used})`;
+        el.textContent = `Вопросов в колоде: ${stats.unused} (сыграно: ${stats.used})`;
       } else {
         el.classList.remove('major-tom');
         el.textContent = 'Колода пуста — добавь вопросы через пульт управления.';
