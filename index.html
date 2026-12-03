@@ -88,8 +88,6 @@
       align-items: center;
       justify-content: space-between;
       gap: 2vw;
-      padding-bottom: 1.4vh;
-      border-bottom: 1px solid var(--hairline);
     }
 
     .brand-pill {
@@ -105,13 +103,13 @@
       font-size: clamp(26px, 2.2vw, 44px);
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: var(--accent);
+      color: var(--text);
       line-height: 1.08;
       text-shadow: var(--text-shadow);
     }
 
     .brand-title #seasonLabel {
-      color: var(--text);
+      color: #a99ef5;
       font-weight: 700;
     }
 
@@ -166,9 +164,10 @@
 
     .score-sep {
       font-family: 'Rubik', sans-serif;
-      font-size: clamp(28px, 2.3vw, 46px);
-      color: rgba(198, 209, 227, 0.55);
-      font-weight: 700;
+      font-size: clamp(36px, 3vw, 60px);
+      color: #ffffff;
+      font-weight: 800;
+      line-height: 1;
       text-shadow: var(--text-shadow);
     }
 
@@ -461,8 +460,7 @@
       font-family: 'Rubik', sans-serif;
       font-size: clamp(19px, 1.45vw, 29px);
       font-weight: 800;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      letter-spacing: 0.01em;
       line-height: 1.1;
       text-shadow: var(--text-shadow);
     }
@@ -494,7 +492,6 @@
       background: var(--surface-glass);
       backdrop-filter: blur(8px);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
       border-radius: 0;
       min-height: 14.5vh;
       transition: border-color 220ms var(--ease), background-color 220ms var(--ease), opacity 220ms var(--ease), transform 220ms var(--ease);
@@ -569,7 +566,6 @@
     .option-card.correct {
       background: var(--green-soft);
       border-color: var(--green);
-      border-left: 4px solid var(--green);
       transform: scale(1.01);
     }
 
@@ -751,7 +747,7 @@
       <section class="quiz-screen" id="quizScreen">
         <div class="question-box">
           <div class="question-header">
-            <span class="category-badge" id="categoryBadge">ВИКТОРИНА</span>
+            <span class="category-badge" id="categoryBadge">Викторина</span>
           </div>
           <h2 class="question-text" id="questionText"></h2>
         </div>
@@ -1205,7 +1201,11 @@
       finishIntroAnimations();
       $('standbyScreen').classList.add('hidden');
       $('quizScreen').classList.add('active');
-      $('categoryBadge').textContent = l.question.category || 'ВИКТОРИНА';
+      const rawCat = String(l.question.category || 'Викторина').trim();
+      const formattedCat = (rawCat && rawCat === rawCat.toUpperCase())
+        ? rawCat.charAt(0).toUpperCase() + rawCat.slice(1).toLowerCase()
+        : rawCat;
+      $('categoryBadge').textContent = formattedCat;
 
       const qEl = $('questionText');
       const qText = l.question.question || '';
