@@ -575,11 +575,11 @@
       </div>
       <div class="masthead-right">
         <div class="scoreboard">
-          <span class="name">Валерий</span>
-          <span class="v" id="scoreValera">0</span>
-          <span class="sep">:</span>
-          <span class="a" id="scoreAlex">0</span>
           <span class="name">Алекс</span>
+          <span class="a" id="scoreAlex">0</span>
+          <span class="sep">:</span>
+          <span class="v" id="scoreValera">0</span>
+          <span class="name">Валерий</span>
         </div>
         <span class="conn-badge" id="connBadge">Не подключено</span>
       </div>
@@ -624,25 +624,25 @@
             <h2>Очки раунда и Риск (+5 / −5)</h2>
           </div>
           <div class="btn-grid">
-            <div class="toggle-chip" id="vbValera">Риск (+5 / −5): Валерий</div>
             <div class="toggle-chip" id="vbAlex">Риск (+5 / −5): Алекс</div>
+            <div class="toggle-chip" id="vbValera">Риск (+5 / −5): Валерий</div>
             <button class="btn" id="btnScoreBoth">Оба угадали (+1 / +1)</button>
             <button class="btn" id="btnScoreNone">Оба мимо (0 / 0)</button>
-            <button class="btn" id="btnScoreValera">Только Валерий (+2 / 0)</button>
             <button class="btn" id="btnScoreAlex">Только Алекс (0 / +2)</button>
+            <button class="btn" id="btnScoreValera">Только Валерий (+2 / 0)</button>
           </div>
           <div class="manual-row">
-            <div class="manual-group">
-              <span class="dot-v" aria-hidden="true"></span>
-              <span>Валерий</span>
-              <button class="btn mini-btn" id="btnValMinus">−</button>
-              <button class="btn mini-btn" id="btnValPlus">+</button>
-            </div>
             <div class="manual-group">
               <span class="dot-a" aria-hidden="true"></span>
               <span>Алекс</span>
               <button class="btn mini-btn" id="btnAlexMinus">−</button>
               <button class="btn mini-btn" id="btnAlexPlus">+</button>
+            </div>
+            <div class="manual-group">
+              <span class="dot-v" aria-hidden="true"></span>
+              <span>Валерий</span>
+              <button class="btn mini-btn" id="btnValMinus">−</button>
+              <button class="btn mini-btn" id="btnValPlus">+</button>
             </div>
           </div>
         </section>
